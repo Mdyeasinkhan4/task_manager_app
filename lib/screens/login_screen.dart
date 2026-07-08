@@ -1,4 +1,7 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:task_manager_app/screens/main_nav_screen.dart';
+import 'package:task_manager_app/screens/sign_up_screen.dart';
 import 'package:task_manager_app/utils/app_colors.dart';
 import 'package:task_manager_app/widget/ScreenBG.dart';
 
@@ -10,6 +13,10 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+
+  void onTapSignUp() {
+  Navigator.push(context, MaterialPageRoute(builder: (context) => SignUpScreen()));
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -35,7 +42,9 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
 
-            FilledButton(onPressed: (){}, child: Icon(Icons.arrow_circle_right_outlined, size: 25,)),
+            FilledButton(onPressed: (){
+              Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => MainNavScreen()));
+            }, child: Icon(Icons.arrow_circle_right_outlined, size: 25,)),
 
             SizedBox(height: 35,),
 
@@ -50,7 +59,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         text: 'Sign Up', style: TextStyle(
                         color: AppColors.PColor,
                         fontWeight: FontWeight.bold
-                      )
+                      ),
+                        recognizer: TapGestureRecognizer()..onTap = onTapSignUp,
                       )
                     ]
                   ))
