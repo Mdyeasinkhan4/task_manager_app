@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:task_manager_app/controller/auth_controller.dart';
+import 'package:task_manager_app/screens/main_nav_screen.dart';
 import 'package:task_manager_app/utils/asset_path.dart';
 import 'package:flutter_svg/svg.dart';
 import '../widget/ScreenBG.dart';
@@ -22,8 +24,16 @@ class _SplashScreenState extends State<SplashScreen> {
 
   }
   Future<void> moveToNextScreen ()async {
+
    await Future.delayed((Duration(seconds: 5)));
-    Navigator.pushReplacement(context, MaterialPageRoute(builder: (context)=> LoginScreen()));
+   await AuthController.getUserData();
+   bool isLogin = await AuthController.isUserLogin();
+   if (isLogin) {
+     Navigator.pushReplacement(context, MaterialPageRoute(builder: (context)=> MainNavScreen()));
+   }else{
+     Navigator.pushReplacement(context, MaterialPageRoute(builder: (context)=> LoginScreen()));
+   }
+
   }
   @override
   Widget build(BuildContext context) {

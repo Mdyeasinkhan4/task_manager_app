@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart';
+import 'package:task_manager_app/controller/auth_controller.dart';
 import 'package:task_manager_app/data/model/api_response.dart';
 
 class ApiCaller {
@@ -7,7 +8,7 @@ class ApiCaller {
     Response response = await get(
       Uri.parse(url),
       headers: {
-        'token': '',
+        'token': AuthController.accessToken ?? '',
       },
     );
     
@@ -37,7 +38,7 @@ class ApiCaller {
     Response response = await post(
       Uri.parse(url),
       headers: {
-        'token': '',
+        'token': AuthController.accessToken ?? '',
         "Content-Type": "application/json",
         "Accept": "application/json",
       },
