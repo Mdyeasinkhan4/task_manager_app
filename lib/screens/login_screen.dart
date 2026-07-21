@@ -1,7 +1,9 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:task_manager_app/controller/auth_controller.dart';
 import 'package:task_manager_app/data/model/user_model.dart';
+import 'package:task_manager_app/providers/auth_provider.dart';
 import 'package:task_manager_app/screens/main_nav_screen.dart';
 import 'package:task_manager_app/screens/sign_up_screen.dart';
 import 'package:task_manager_app/utils/app_colors.dart';
@@ -23,24 +25,23 @@ class _LoginScreenState extends State<LoginScreen> {
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
 
-  Future <void> signIn() async {
-    final ApiResponse response = await ApiCaller.PostRequest(url: TMUrls.SignInURL,
-        body: {
-          "email":emailController.text,
-          "password":passwordController.text,
-        }
+Future<void> signIn()async{
+  final authProvider = Provider.of<AuthProvider>(context, listen: false);
+  bool login =await authProvider.signIn(emailController.text, passwordController.text);
+  if(login){
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => const MainNavScreen()),
     );
-
-    if(response.isSuccess){
-      UserModel model = UserModel.fromJson(response.responseData['data']);
-      String accessToken = response.responseData['token'];
-      AuthController.saveUserData(model, accessToken);
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) =>  MainNavScreen()));
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Sign In Success...!')));
-    }else{
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(response.responseData['data'])));
-    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Sign In success....!')),
+    );
+  }else{
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(authProvider.errorMessage ?? 'Sign In failed!')),
+    );
   }
+}
 
   void onTapSignUp() {
   Navigator.push(context, MaterialPageRoute(builder: (context) => SignUpScreen()));
