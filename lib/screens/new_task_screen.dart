@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:task_manager_app/data/model/api_response.dart';
@@ -8,7 +7,6 @@ import 'package:task_manager_app/data/model/task_status_count_model.dart';
 import 'package:task_manager_app/data/service/api_caller.dart';
 import 'package:task_manager_app/providers/task_provider.dart';
 import 'package:task_manager_app/utils/urls.dart';
-
 import '../widget/task_card.dart';
 import '../widget/task_count_by_status.dart';
 import 'add_new_task_screen.dart';
@@ -26,43 +24,18 @@ class _NewTaskScreenState extends State<NewTaskScreen> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    final taskProvider = Provider.of<TaskProvider>(context, listen: false);
-    taskProvider.getAllTaskCount();
-    //getAllTask();
-  }
-
-  List<TaskStatusCountModel> taskCount = [];
-
-
-  Future<void> getAllTaskCount() async {
-
-
-  }
-
-
-  List<TaskModel>tasks = [];
-
-  Future<void> getAllTask() async {
-    final ApiResponse response = await ApiCaller.getRequest(
-        url: TMUrls.getTaskByStatusURL('New'));
-
-    List<TaskModel> task = [];
-
-
-    if (response.isSuccess) {
-      for (Map<String, dynamic>jsonData in (response.responseData['data'])) {
-        task.add(TaskModel.fromJson(jsonData));
-      }
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(jsonDecode(response.responseData['data']))));
-    }
-
-
-    setState(() {
-      tasks = task;
+    WidgetsBinding.instance.addPostFrameCallback((_){
+      final taskProvider = Provider.of<TaskProvider>(context, listen: false);
+      taskProvider.getAllTaskCount();
+      taskProvider.getTaskByStatus('New');
     });
+
   }
+
+
+
+
+
 
 
   @override
@@ -112,14 +85,14 @@ class _NewTaskScreenState extends State<NewTaskScreen> {
 
               Expanded(
                 child: ListView.builder(
-                    itemCount: tasks.length,
+                    itemCount: taskProvider.newTask.length,
                     itemBuilder: (context, index) {
-                      final task = tasks[index];
+                      final task = taskProvider.newTask[index];
                       return TaskCard(taskModel: task,
                         CardColor: Colors.blue,
                         refreshParent: () async {
-                          await getAllTaskCount();
-                          await getAllTask();
+                          await taskProvider.getTaskByStatus('New');
+                          await taskProvider.getAllTaskCount();
                         },);
                     }),
               )
