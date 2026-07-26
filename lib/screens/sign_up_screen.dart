@@ -1,12 +1,12 @@
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:task_manager_app/data/model/api_response.dart';
-import 'package:task_manager_app/data/service/api_caller.dart';
+import 'package:provider/provider.dart';
 import 'package:task_manager_app/screens/login_screen.dart';
 import 'package:task_manager_app/utils/app_colors.dart';
 import 'package:task_manager_app/widget/ScreenBG.dart';
 
+import '../providers/auth_provider.dart';
 import '../utils/urls.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -30,21 +30,32 @@ class _SignUpScreenState extends State<SignUpScreen> {
   TextEditingController passwordController = TextEditingController();
 
   Future <void> signUp() async {
-    final ApiResponse response = await ApiCaller.PostRequest(url: TMUrls.SignUpURL,
-    body: {
-      "email":emailController.text,
-      "firstName":firstNameController.text,
-      "lastName":lastNameController.text,
-      "mobile":mobileController.text,
-      "password":passwordController.text,
-    }
+    if (!formkey.currentState!.validate()) return;
+
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
+    bool isSuccess = await authProvider.signUp(
+      email: emailController.text.trim(),
+      firstName: firstNameController.text.trim(),
+      lastName: lastNameController.text.trim(),
+      mobile: mobileController.text.trim(),
+      password: passwordController.text,
     );
 
-    if(response.isSuccess){
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) =>  LoginScreen()));
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Sign Up Success...!')));
-    }else{
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(response.responseData['data'])));
+    if (isSuccess) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Registration success! Please sign in.')),
+      );
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const LoginScreen()),
+      );
+    } else {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(authProvider.errorMessage ?? 'Registration failed!')),
+      );
     }
   }
 

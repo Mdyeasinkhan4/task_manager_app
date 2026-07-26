@@ -44,4 +44,80 @@ class AuthProvider extends ChangeNotifier{
 
     }
   }
+
+  Future<bool> signUp({
+    required String email,
+    required String firstName,
+    required String lastName,
+    required String mobile,
+    required String password,
+  }) async {
+    setLoading(true);
+    final ApiResponse response = await ApiCaller.PostRequest(
+      url: TMUrls.SignUpURL,
+      body: {
+        "email": email,
+        "firstName": firstName,
+        "lastName": lastName,
+        "mobile": mobile,
+        "password": password,
+      },
+    );
+    setLoading(false);
+
+    if (response.isSuccess) {
+      return true;
+    } else {
+      errorMessage = response.errorMessage;
+      return false;
+    }
+  }
+
+
+  Future<bool> updateProfile({
+    required String email,
+    required String firstName,
+    required String lastName,
+    required String mobile,
+    String? password,
+  }) async {
+    setLoading(true);
+    Map<String, dynamic> body = {
+      "email": email,
+      "firstName": firstName,
+      "lastName": lastName,
+      "mobile": mobile,
+    };
+
+    if (password != null && password.isNotEmpty) {
+      body["password"] = password;
+    }
+
+    final ApiResponse response = await ApiCaller.PostRequest(
+      url: TMUrls.updateProfileURL,
+      body: body,
+    );
+
+    setLoading(false);
+
+    if (response.isSuccess) {
+      UserModel updatedUser = UserModel(
+        email: email,
+        firstName: firstName,
+        lastName: lastName,
+        mobile: mobile,
+      );
+      await AuthController.updateUserData(updatedUser);
+      AuthController.userData = updatedUser;
+      notifyListeners();
+      return true;
+    }
+
+    errorMessage = response.errorMessage;
+    return false;
+  }
+
+
+
+
 }

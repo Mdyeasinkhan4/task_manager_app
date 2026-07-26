@@ -33,7 +33,7 @@ class _CancelTaskScreenState extends State<CancelTaskScreen> {
             return Column(
 
               children: [
-                Expanded(
+                taskProvider.isloading ? Center(child: CircularProgressIndicator()) :  Expanded(
                   child: ListView.builder(
                       itemCount: taskProvider.cancelledTask.length,
                       itemBuilder: (context, index) {

@@ -32,7 +32,7 @@ class _CompletedTaskScreenState extends State<CompletedTaskScreen> {
             return Column(
 
               children: [
-                Expanded(
+                taskProvider.isloading ? Center(child: CircularProgressIndicator()) : Expanded(
                   child: ListView.builder(
                       itemCount: taskProvider.completeTask.length,
                       itemBuilder: (context, index) {

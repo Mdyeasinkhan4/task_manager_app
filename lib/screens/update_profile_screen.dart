@@ -1,6 +1,7 @@
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:task_manager_app/data/model/api_response.dart';
 import 'package:task_manager_app/data/service/api_caller.dart';
 import 'package:task_manager_app/screens/login_screen.dart';
@@ -10,6 +11,7 @@ import 'package:task_manager_app/widget/tm_appbar.dart';
 
 import '../controller/auth_controller.dart';
 import '../data/model/user_model.dart';
+import '../providers/auth_provider.dart';
 import '../utils/urls.dart';
 import 'main_nav_screen.dart';
 
@@ -32,39 +34,26 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
 
 
   Future <void> updateProfile() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
-
-    Map<String, dynamic> requestBody = {
-
-        "email":emailController.text,
-        "firstName":firstNameController.text,
-        "lastName":lastNameController.text,
-        "mobile":mobileController.text,
-    };
-    if (passwordController.text.isNotEmpty) {
-      requestBody['password'] = passwordController.text;
-    }  
-
-    final ApiResponse response = await ApiCaller.PostRequest(url: TMUrls.updateProfileURL,
-        body: requestBody
+    bool isSuccess = await authProvider.updateProfile(
+      email: emailController.text,
+      firstName: firstNameController.text,
+      lastName: lastNameController.text,
+      mobile: mobileController.text,
+      password: passwordController.text,
     );
 
-    if(response.isSuccess){
-      UserModel user = UserModel(
-        sId: AuthController.userData?.sId,
-        email: emailController.text,
-        firstName: firstNameController.text,
-        lastName: lastNameController.text,
-        mobile: mobileController.text,
+    if (isSuccess) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profile updated successfully!')),
       );
-
-      AuthController.updateUserData(user);
-      AuthController.getUserData();
-
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) =>  MainNavScreen()));
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Profile Updated...!')));
-    }else{
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(response.responseData['data'])));
+    } else {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(authProvider.errorMessage ?? 'Update failed!')),
+      );
     }
   }
 

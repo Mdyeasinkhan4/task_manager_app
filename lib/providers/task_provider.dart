@@ -1,6 +1,7 @@
 
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:task_manager_app/data/model/task_model.dart';
 import 'package:task_manager_app/data/model/task_status_count_model.dart';
 
@@ -114,6 +115,26 @@ void updateTaskList(String status, List<TaskModel>taskList){
   }
   notifyListeners();
 }
+
+  Future <bool> createNewTask(String title, String description) async {
+  setLoading(true);
+    final ApiResponse response = await ApiCaller.PostRequest(url: TMUrls.CreateTaskURL,
+        body: {
+          "title": title,
+          "description": description,
+          "status":"New"
+        }
+    );
+    setLoading(false);
+
+    if(response.isSuccess){
+    return true;
+
+    }else{
+
+    return false;
+    }
+  }
 
 
 

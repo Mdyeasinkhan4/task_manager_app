@@ -37,7 +37,7 @@ class _ProgressTaskScreenState extends State<ProgressTaskScreen> {
           return Column(
 
             children: [
-              Expanded(
+              taskProvider.isloading ? Center(child: CircularProgressIndicator()) : Expanded(
                 child: ListView.builder(
                     itemCount: taskProvider.progressTask.length,
                     itemBuilder: (context, index) {

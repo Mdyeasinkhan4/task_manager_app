@@ -83,7 +83,7 @@ class _NewTaskScreenState extends State<NewTaskScreen> {
               ),
 
 
-              Expanded(
+              taskProvider.isloading ? Center(child: CircularProgressIndicator()) :  Expanded(
                 child: ListView.builder(
                     itemCount: taskProvider.newTask.length,
                     itemBuilder: (context, index) {

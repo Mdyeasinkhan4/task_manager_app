@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../data/model/api_response.dart';
 import '../data/service/api_caller.dart';
+import '../providers/task_provider.dart';
 import '../utils/urls.dart';
 
 import '../widget/ScreenBG.dart';
@@ -17,23 +19,31 @@ class _AddNewTaskScreenState extends State<AddNewTaskScreen> {
   TextEditingController titleController = TextEditingController();
   TextEditingController descriptionController = TextEditingController();
 
-  Future <void> createTask() async {
-    final ApiResponse response = await ApiCaller.PostRequest(url: TMUrls.CreateTaskURL,
-        body: {
-          "title":titleController.text,
-          "description": descriptionController.text,
-          "status":"New"
-        }
+  Future<void> createTask() async {
+    final taskProvider = Provider.of<TaskProvider>(context, listen: false);
+    bool isSuccess = await taskProvider.createNewTask(
+      titleController.text,
+      descriptionController.text,
     );
 
-    if(response.isSuccess){
-
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) =>  MainNavScreen()));
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Sign In Success...!')));
-    }else{
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(response.responseData['data'])));
+    if (isSuccess) {
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const MainNavScreen()),
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Task added successfully!')),
+      );
+    } else {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to add task!')),
+      );
     }
   }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
